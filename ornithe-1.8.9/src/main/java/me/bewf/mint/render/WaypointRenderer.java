@@ -8,6 +8,7 @@ import me.bewf.mint.util.BedwarsDetector;
 import me.bewf.mint.util.ResourceTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Window;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
@@ -132,13 +133,13 @@ public final class WaypointRenderer {
                 String.format("view yaw %.1f pitch %.1f, sprinting %b, sneaking %b", yaw, pitch, mc.player.isSprinting(), mc.player.isSneaking()),
                 ResourceTracker.debugChest,
         };
-        GL11.glPushMatrix();
-        GL11.glTranslatef(4f * guiScale, 4f * guiScale, 0f);
-        GL11.glScalef(guiScale, guiScale, 1f);
+        GlStateManager.pushMatrix();
+        GlStateManager.translatef(4f * guiScale, 4f * guiScale, 0f);
+        GlStateManager.scalef(guiScale, guiScale, 1f);
         for (int i = 0; i < lines.length; i++) {
             mc.textRenderer.draw(lines[i], 0f, i * 10f, 0xFFFFFFFF, true);
         }
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
     }
 
     private static final int ICON = 10;
@@ -153,8 +154,6 @@ public final class WaypointRenderer {
         }
         return icons[resource];
     }
-
-    private static final java.nio.FloatBuffer COLOR = org.lwjgl.BufferUtils.createFloatBuffer(16);
 
     private static void drawLabel(Minecraft mc, Target t, float x, float y, float scale) {
         MintConfig cfg = MintConfig.INSTANCE;
@@ -183,9 +182,9 @@ public final class WaypointRenderer {
         List<List<WaypointLabel.Part>> rows = WaypointLabel.rows(t.parts);
         float halfStep = (columnWidth + mc.textRenderer.getWidth(" ")) / 2f;
 
-        GL11.glPushMatrix();
-        GL11.glTranslatef(x, y, 0f);
-        GL11.glScalef(scale, scale, 1f);
+        GlStateManager.pushMatrix();
+        GlStateManager.translatef(x, y, 0f);
+        GlStateManager.scalef(scale, scale, 1f);
 
         boolean shadow = cfg.waypointShadow;
         for (int row = 0; row < rows.size(); row++) {
@@ -208,26 +207,17 @@ public final class WaypointRenderer {
             }
         }
 
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
     }
 
     private static void drawIcon(Minecraft mc, float x, float y, int resource) {
-        COLOR.clear();
-        GL11.glGetFloat(GL11.GL_CURRENT_COLOR, COLOR);
-        float r = COLOR.get(0);
-        float g = COLOR.get(1);
-        float b = COLOR.get(2);
-        float a = COLOR.get(3);
-
-        GL11.glPushMatrix();
-        GL11.glTranslatef(x, y, 0f);
+        GlStateManager.pushMatrix();
+        GlStateManager.translatef(x, y, 0f);
         float size = ICON / 16f;
-        GL11.glScalef(size, size, 1f);
-        GL11.glColor4f(1f, 1f, 1f, 1f);
+        GlStateManager.scalef(size, size, 1f);
+        GlStateManager.color4f(1f, 1f, 1f, 1f);
         mc.getItemRenderer().renderGuiItem(icon(resource), 0, 0);
-        GL11.glPopMatrix();
-
-        GL11.glColor4f(r, g, b, a);
+        GlStateManager.popMatrix();
     }
 
     private static int hudRgb(boolean team) {
@@ -277,44 +267,41 @@ public final class WaypointRenderer {
             s.srcAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
             s.dstAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
 
-            GL11.glMatrixMode(GL11.GL_PROJECTION);
-            GL11.glPushMatrix();
-            GL11.glLoadIdentity();
-            GL11.glOrtho(0.0, width, height, 0.0, -1000.0, 1000.0);
-            GL11.glMatrixMode(GL11.GL_MODELVIEW);
-            GL11.glPushMatrix();
-            GL11.glLoadIdentity();
+            GlStateManager.matrixMode(GL11.GL_PROJECTION);
+            GlStateManager.pushMatrix();
+            GlStateManager.loadIdentity();
+            GlStateManager.ortho(0.0, width, height, 0.0, -1000.0, 1000.0);
+            GlStateManager.matrixMode(GL11.GL_MODELVIEW);
+            GlStateManager.pushMatrix();
+            GlStateManager.loadIdentity();
 
-            set(GL11.GL_DEPTH_TEST, false);
-            set(GL11.GL_LIGHTING, false);
-            set(GL11.GL_CULL_FACE, false);
-            set(GL11.GL_BLEND, true);
-            set(GL11.GL_TEXTURE_2D, true);
-            GL14.glBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+            GlStateManager.disableDepthTest();
+            GlStateManager.disableLighting();
+            GlStateManager.disableCull();
+            GlStateManager.enableBlend();
+            GlStateManager.enableTexture();
+            GlStateManager.blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
             return s;
         }
 
         void end() {
-            GL14.glBlendFuncSeparate(srcRgb, dstRgb, srcAlpha, dstAlpha);
-            set(GL11.GL_TEXTURE_2D, texture);
-            set(GL11.GL_BLEND, blend);
-            set(GL11.GL_CULL_FACE, cull);
-            set(GL11.GL_LIGHTING, lighting);
-            set(GL11.GL_DEPTH_TEST, depth);
+            GlStateManager.blendFuncSeparate(srcRgb, dstRgb, srcAlpha, dstAlpha);
+            if (texture) GlStateManager.enableTexture();
+            else GlStateManager.disableTexture();
+            if (blend) GlStateManager.enableBlend();
+            else GlStateManager.disableBlend();
+            if (cull) GlStateManager.enableCull();
+            else GlStateManager.disableCull();
+            if (lighting) GlStateManager.enableLighting();
+            else GlStateManager.disableLighting();
+            if (depth) GlStateManager.enableDepthTest();
+            else GlStateManager.disableDepthTest();
 
-            GL11.glMatrixMode(GL11.GL_MODELVIEW);
-            GL11.glPopMatrix();
-            GL11.glMatrixMode(GL11.GL_PROJECTION);
-            GL11.glPopMatrix();
-            GL11.glMatrixMode(matrixMode);
-        }
-
-        private static void set(int capability, boolean on) {
-            if (on) {
-                GL11.glEnable(capability);
-            } else {
-                GL11.glDisable(capability);
-            }
+            GlStateManager.matrixMode(GL11.GL_MODELVIEW);
+            GlStateManager.popMatrix();
+            GlStateManager.matrixMode(GL11.GL_PROJECTION);
+            GlStateManager.popMatrix();
+            GlStateManager.matrixMode(matrixMode);
         }
     }
 }
