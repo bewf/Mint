@@ -275,6 +275,7 @@ public final class WaypointRenderer {
             GlStateManager.pushMatrix();
             GlStateManager.loadIdentity();
 
+            GlStateManager.clear(GL11.GL_DEPTH_BUFFER_BIT);
             GlStateManager.disableDepthTest();
             GlStateManager.disableLighting();
             GlStateManager.disableCull();
