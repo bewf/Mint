@@ -27,7 +27,11 @@ import org.polyfrost.oneconfig.api.hud.v1.Font
 import org.polyfrost.oneconfig.api.hud.v1.Hud
 import org.polyfrost.oneconfig.api.hud.v1.HudAnchor
 import org.polyfrost.oneconfig.api.hud.v1.HudManager
+//? if >= 26.4 {
+/*import org.polyfrost.compose.minecraft.mc.NodeMcItemIcon
+*///?} else {
 import org.polyfrost.oneconfig.api.ui.v1.item.PolyItemIcon
+//?}
 
 object HudColors {
     @JvmStatic
@@ -204,7 +208,11 @@ class ResourceIconHud : Hud("mint_resource_hud.json", "Resource Tracker", Hud.Ca
     @Composable
     private fun ResourceLine(row: ResourceRow, fg: PolyColor, scale: Float) {
         PolyRow(gap = ICON_PAD * scale, modifier = PolyModifier.height(ROW_H * scale)) {
+            //? if >= 26.4 {
+            /*NodeMcItemIcon(row.item, ICON * scale, PolyModifier.align(PolyAlign.Left))
+            *///?} else {
             PolyItemIcon(row.item, ICON * scale, PolyModifier.align(PolyAlign.Left))
+            //?}
             PolyRow(modifier = PolyModifier.align(PolyAlign.Left)) {
                 for (seg in row.segs) Segment(seg, fg, scale)
             }

@@ -16,6 +16,7 @@ val mcDependencyVersion: String = sc.properties.getOrNull<String>("deps.minecraf
 val versionrange: String = sc.properties["mod.mc_compat"]
 val loaderversion: String = sc.properties["deps.fabric_loader"]
 val oneconfigversion: String = sc.properties["deps.oneconfig"]
+val polycomposeversion: String? = sc.properties.getOrNull<String>("deps.polycompose")
 val fapiversion: String = sc.properties["deps.fabric_api"]
 val devauthversion: String = sc.properties["deps.devauth"]
 val composeversion: String = sc.properties["deps.compose"]
@@ -64,8 +65,13 @@ dependencies {
     modImplementation("net.fabricmc:fabric-loader:$loaderversion")
 
     modImplementation("org.polyfrost.oneconfig:$mcversion-fabric:$oneconfigversion")
-    for (module in arrayOf("config", "config-impl", "events", "hud", "internal", "ui", "utils", "poly-compose")) {
+    val oneconfigModules = mutableListOf("config", "config-impl", "events", "hud", "internal", "ui", "utils")
+    if (polycomposeversion == null) oneconfigModules.add("poly-compose")
+    for (module in oneconfigModules) {
         implementation("org.polyfrost.oneconfig:$module:$oneconfigversion")
+    }
+    if (polycomposeversion != null) {
+        modImplementation("org.polyfrost:polycompose-$mcversion-fabric:$polycomposeversion")
     }
 
     compileOnly("org.jetbrains.compose.runtime:runtime-desktop:$composeversion")
