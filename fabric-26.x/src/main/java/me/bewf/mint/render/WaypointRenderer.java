@@ -31,9 +31,15 @@ public final class WaypointRenderer {
     public static void register() {
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath(MintConstants.ID, "chest_waypoints"),
+                //? if >= 26.4 {
+                /*graphics -> {
+                    try {
+                        render(graphics, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+                *///?} else {
                 (graphics, tickCounter) -> {
                     try {
                         render(graphics, tickCounter.getGameTimeDeltaPartialTick(false));
+                //?}
                     } catch (Throwable t) {
                         if (!failureLogged) {
                             failureLogged = true;

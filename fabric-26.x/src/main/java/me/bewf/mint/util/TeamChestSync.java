@@ -285,7 +285,11 @@ public final class TeamChestSync {
 
             MutableComponent out = Component.empty();
             int[] offset = {0};
+            //? if >= 26.4 {
+            /*message.visitUnbounded((style, text) -> {
+            *///?} else {
             message.visit((style, text) -> {
+            //?}
                 int start = offset[0];
                 if (start < bodyStart) {
                     out.append(Component.literal(text.substring(0, Math.min(text.length(), bodyStart - start))).setStyle(style));

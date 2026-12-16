@@ -274,7 +274,11 @@ public final class Sparkle {
             MutableComponent out = Component.empty();
             boolean[] changed = {false};
             int[] offset = {0};
+            //? if >= 26.4 {
+            /*message.visitUnbounded((style, text) -> {
+            *///?} else {
             message.visit((style, text) -> {
+            //?}
                 Matcher m = namePattern.matcher(text);
                 int last = 0;
                 while (m.find()) {
