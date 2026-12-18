@@ -8,13 +8,20 @@ import me.bewf.mint.sync.Projection;
 import me.bewf.mint.sync.WaypointLabel;
 import me.bewf.mint.util.BedwarsDetector;
 import me.bewf.mint.util.ResourceTracker;
+//? if >= 1.21.6 {
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+//?} else {
+/*import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+*///?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+//? if >= 1.21.11 {
 import net.minecraft.resources.Identifier;
+//?} else {
+/*import net.minecraft.resources.ResourceLocation;
+*///?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -29,27 +36,36 @@ public final class WaypointRenderer {
     private static boolean failureLogged = false;
 
     public static void register() {
+        //? if >= 26.4 {
+        /*HudElementRegistry.addLast(
+                Identifier.fromNamespaceAndPath(MintConstants.ID, "chest_waypoints"),
+                graphics -> draw(new Gfx(graphics), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)));
+        *///?} else if >= 1.21.11 {
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath(MintConstants.ID, "chest_waypoints"),
-                //? if >= 26.4 {
-                /*graphics -> {
-                    try {
-                        render(graphics, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
-                *///?} else {
-                (graphics, tickCounter) -> {
-                    try {
-                        render(graphics, tickCounter.getGameTimeDeltaPartialTick(false));
-                //?}
-                    } catch (Throwable t) {
-                        if (!failureLogged) {
-                            failureLogged = true;
-                            System.out.println("[Mint] Chest waypoints failed to draw: " + t);
-                        }
-                    }
-                });
+                (graphics, tickCounter) -> draw(new Gfx(graphics), tickCounter.getGameTimeDeltaPartialTick(false)));
+        //?} else if >= 1.21.6 {
+        /*HudElementRegistry.addLast(
+                ResourceLocation.fromNamespaceAndPath(MintConstants.ID, "chest_waypoints"),
+                (graphics, tickCounter) -> draw(new Gfx(graphics), tickCounter.getGameTimeDeltaPartialTick(false)));
+        *///?} else {
+        /*HudRenderCallback.EVENT.register(
+                (graphics, tickCounter) -> draw(new Gfx(graphics), tickCounter.getGameTimeDeltaPartialTick(false)));
+        *///?}
     }
 
-    private static void render(GuiGraphicsExtractor g, float partialTick) {
+    private static void draw(Gfx g, float partialTick) {
+        try {
+            render(g, partialTick);
+        } catch (Throwable t) {
+            if (!failureLogged) {
+                failureLogged = true;
+                System.out.println("[Mint] Chest waypoints failed to draw: " + t);
+            }
+        }
+    }
+
+    private static void render(Gfx g, float partialTick) {
         MintConfig cfg = MintConfig.INSTANCE;
         if (!cfg.teamChestWaypoint && !cfg.enderChestWaypoint) return;
         if (!BedwarsDetector.onHypixel()) return;
@@ -132,7 +148,7 @@ public final class WaypointRenderer {
         }
     }
 
-    private static void drawDebug(GuiGraphicsExtractor g, Minecraft mc, double fov, boolean camera, boolean bob, double yaw, double pitch) {
+    private static void drawDebug(Gfx g, Minecraft mc, double fov, boolean camera, boolean bob, double yaw, double pitch) {
         String[] lines = {
                 String.format("Mint waypoints: fov %.1f (%s), options fov %d", fov, ViewInfo.fovNote, mc.options.fov().get()),
                 "camera: " + ViewInfo.cameraNote + ", bobbing: " + ViewInfo.bobNote,
@@ -157,7 +173,7 @@ public final class WaypointRenderer {
         return icons[resource];
     }
 
-    private static void drawLabel(GuiGraphicsExtractor g, Font font, Target t, float x, float y, float scale) {
+    private static void drawLabel(Gfx g, Font font, Target t, float x, float y, float scale) {
         MintConfig cfg = MintConfig.INSTANCE;
         int[] resourceRgb = {
                 cfg.ironColor.getRawArgb() & 0xFFFFFF,
@@ -189,9 +205,9 @@ public final class WaypointRenderer {
         List<List<WaypointLabel.Part>> rows = WaypointLabel.rows(t.parts);
         float halfStep = (columnWidth + font.width(" ")) / 2f;
 
-        g.pose().pushMatrix();
-        g.pose().translate(x, y);
-        g.pose().scale(scale, scale);
+        g.push();
+        g.translate(x, y);
+        g.scale(scale, scale);
 
         for (int row = 0; row < rows.size(); row++) {
             List<WaypointLabel.Part> cells = rows.get(row);
@@ -200,33 +216,33 @@ public final class WaypointRenderer {
                 int i = t.parts.indexOf(cells.get(c));
                 float center = cells.size() == 1 ? 0f : (c == 0 ? -halfStep : halfStep);
 
-                g.pose().pushMatrix();
-                g.pose().translate(Math.round(center - cellWidth[i] / 2f), (float) rowY);
+                g.push();
+                g.translate(Math.round(center - cellWidth[i] / 2f), (float) rowY);
                 int cursor = 0;
                 drawText(g, font, counts[i], cursor, -9, cfg.waypointShadow);
                 cursor += font.width(counts[i]);
                 if (marker == WaypointLabel.MARKER_ICON) {
                     cursor += 1;
-                    g.pose().pushMatrix();
-                    g.pose().translate((float) cursor, (float) -ICON);
-                    g.pose().scale(ICON / 16f, ICON / 16f);
+                    g.push();
+                    g.translate((float) cursor, (float) -ICON);
+                    g.scale(ICON / 16f, ICON / 16f);
                     drawItem(g, icon(t.parts.get(i).resource));
-                    g.pose().popMatrix();
+                    g.pop();
                 } else if (marker == WaypointLabel.MARKER_LETTER) {
                     drawText(g, font, letters[i], cursor, -9, cfg.waypointShadow);
                 }
-                g.pose().popMatrix();
+                g.pop();
             }
         }
 
-        g.pose().popMatrix();
+        g.pop();
     }
 
-    private static void drawText(GuiGraphicsExtractor g, Font font, Component text, int x, int y, boolean shadow) {
+    private static void drawText(Gfx g, Font font, Component text, int x, int y, boolean shadow) {
         g.text(font, text, x, y, 0xFFFFFFFF, shadow);
     }
 
-    private static void drawItem(GuiGraphicsExtractor g, ItemStack stack) {
+    private static void drawItem(Gfx g, ItemStack stack) {
         g.item(stack, 0, 0);
     }
 

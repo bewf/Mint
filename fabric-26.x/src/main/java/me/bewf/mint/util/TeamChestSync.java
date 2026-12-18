@@ -121,8 +121,7 @@ public final class TeamChestSync {
         QUERY.asked(now);
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        Object connection = mc.getConnection();
-        if (connection != null) ReflectUtil.tryCall(connection, "sendCommand", PartyQuery.COMMAND);
+        RuntimeInfo.command(PartyQuery.COMMAND);
     }
 
     public static void resetGame() {
@@ -151,8 +150,7 @@ public final class TeamChestSync {
         RECENT.remember(plain, now);
         SENT.remember(body, now);
 
-        Object connection = mc.getConnection();
-        boolean sent = connection != null && ReflectUtil.tryCall(connection, "sendCommand", command + " " + body);
+        boolean sent = RuntimeInfo.command(command + " " + body);
         if (!sent) {
             if (!sendFailureLogged) {
                 sendFailureLogged = true;
@@ -176,18 +174,22 @@ public final class TeamChestSync {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
 
+        //? if >= 1.21.5 {
         Component click = Component.literal("click here")
                 .withStyle(ChatFormatting.AQUA, ChatFormatting.UNDERLINE)
                 .withStyle(style -> style.withClickEvent(new ClickEvent.RunCommand(SETTINGS_COMMAND)));
+        //?} else {
+        /*Component click = Component.literal("click here")
+                .withStyle(ChatFormatting.AQUA, ChatFormatting.UNDERLINE)
+                .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + SETTINGS_COMMAND)));
+        *///?}
 
         Component tip = Component.literal("[Mint] ").withStyle(ChatFormatting.AQUA)
                 .append(Component.literal("Mint shares team chest changes in party chat so teammates with the mod stay up to date. "
                         + "Want to hide these messages or stop them from being sent? ").withStyle(ChatFormatting.GRAY))
                 .append(click)
                 .append(Component.literal(".").withStyle(ChatFormatting.GRAY));
-        if (!ReflectUtil.tryCall(mc.player, "displayClientMessage", tip, false)) {
-            ReflectUtil.tryCall(mc.player, "sendSystemMessage", tip);
-        }
+        RuntimeInfo.chat(tip);
     }
 
     private static boolean onIncoming(String raw) {

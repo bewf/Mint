@@ -1,5 +1,7 @@
 package me.bewf.mint.util;
 
+import net.minecraft.client.Minecraft;
+
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
@@ -36,6 +38,9 @@ public final class ReflectUtil {
 
     public static Object getScreen(Object minecraftInstance) {
         if (minecraftInstance == null) return null;
+        //? if < 26.1 {
+        /*if (minecraftInstance instanceof Minecraft mc) return mc.screen;
+        *///?}
         Class<?> c = minecraftInstance.getClass();
 
         // Field named "screen" on the class or any superclass, public or not

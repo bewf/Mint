@@ -2,6 +2,10 @@ package me.bewf.mint.render;
 
 import me.bewf.mint.util.ReflectUtil;
 import net.minecraft.client.Minecraft;
+//? if < 26.1 {
+/*import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.GameRenderer;
+*///?}
 import net.minecraft.world.phys.Vec3;
 
 import java.lang.reflect.Field;
@@ -23,10 +27,22 @@ final class ViewInfo {
                 bobNote = "off in options";
                 return null;
             }
+            //? if >= 26.1 {
             float walk = number(mc.player, "walkDist");
             float walkOld = number(mc.player, "walkDistO");
             float bob = number(mc.player, "bob");
             float bobOld = number(mc.player, "oBob");
+            //?} else if >= 1.21.10 {
+            /*float walk = Float.NaN;
+            float walkOld = Float.NaN;
+            float bob = Float.NaN;
+            float bobOld = Float.NaN;
+            *///?} else {
+            /*float walk = mc.player.walkDist;
+            float walkOld = mc.player.walkDistO;
+            float bob = mc.player.bob;
+            float bobOld = mc.player.oBob;
+            *///?}
             if (Float.isNaN(walk) || Float.isNaN(walkOld) || Float.isNaN(bob) || Float.isNaN(bobOld)) {
                 bobNote = "fields not found";
                 return null;
@@ -55,9 +71,13 @@ final class ViewInfo {
     }
 
     private static boolean bobbingOn(Minecraft mc) {
+        //? if >= 26.1 {
         Object option = ReflectUtil.tryGetNoArg(mc.options, "bobView");
         Object value = ReflectUtil.tryGetNoArg(option, "get");
         return !(value instanceof Boolean) || ((Boolean) value).booleanValue();
+        //?} else {
+        /*return mc.options.bobView().get();
+        *///?}
     }
 
     private static Field rendererField = null;
@@ -65,6 +85,7 @@ final class ViewInfo {
     private static Method cameraGetter = null;
     private static boolean cameraGetterSearched = false;
 
+    //? if >= 26.1 {
     private static Object gameRenderer(Minecraft mc) throws Exception {
         if (!rendererSearched) {
             rendererSearched = true;
@@ -81,7 +102,13 @@ final class ViewInfo {
         }
         return rendererField == null ? null : rendererField.get(mc);
     }
+    //?} else {
+    /*private static Object gameRenderer(Minecraft mc) {
+        return mc.gameRenderer;
+    }
+    *///?}
 
+    //? if >= 26.1 {
     private static Object mainCamera(Object renderer) throws Exception {
         if (!cameraGetterSearched) {
             cameraGetterSearched = true;
@@ -96,12 +123,18 @@ final class ViewInfo {
         }
         return cameraGetter == null ? null : cameraGetter.invoke(renderer);
     }
+    //?} else {
+    /*private static Object mainCamera(Object renderer) {
+        return ((GameRenderer) renderer).getMainCamera();
+    }
+    *///?}
 
     private static Method positionGetter = null;
     private static Method yawGetter = null;
     private static Method pitchGetter = null;
     private static boolean cameraMembersSearched = false;
 
+    //? if >= 26.1 {
     static double[] camera(Minecraft mc) {
         try {
             Object renderer = gameRenderer(mc);
@@ -159,6 +192,31 @@ final class ViewInfo {
             return null;
         }
     }
+    //?} else if >= 1.21.11 {
+    /*static double[] camera(Minecraft mc) {
+        try {
+            Camera camera = mc.gameRenderer.getMainCamera();
+            Vec3 at = camera.position();
+            cameraNote = "ok";
+            return new double[]{at.x, at.y, at.z, camera.yRot(), camera.xRot()};
+        } catch (Throwable t) {
+            cameraNote = "error " + t;
+            return null;
+        }
+    }
+    *///?} else {
+    /*static double[] camera(Minecraft mc) {
+        try {
+            Camera camera = mc.gameRenderer.getMainCamera();
+            Vec3 at = camera.getPosition();
+            cameraNote = "ok";
+            return new double[]{at.x, at.y, at.z, camera.getYRot(), camera.getXRot()};
+        } catch (Throwable t) {
+            cameraNote = "error " + t;
+            return null;
+        }
+    }
+    *///?}
 
     private static boolean fovTried = false;
     private static Method fovMethod = null;
@@ -175,7 +233,11 @@ final class ViewInfo {
             if (!fovTried) {
                 fovTried = true;
                 for (Method m : renderer.getClass().getDeclaredMethods()) {
+                    //? if >= 26.1 {
                     if (!m.getName().equals("getFov") || m.getParameterCount() != 3) continue;
+                    //?} else {
+                    /*if (m.getParameterCount() != 3 || (m.getReturnType() != float.class && m.getReturnType() != double.class)) continue;
+                    *///?}
                     Class<?>[] types = m.getParameterTypes();
                     if (types[0].isInstance(camera) && types[1] == float.class && types[2] == boolean.class) {
                         m.setAccessible(true);

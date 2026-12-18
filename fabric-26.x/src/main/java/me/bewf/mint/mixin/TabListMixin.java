@@ -22,9 +22,15 @@ public abstract class TabListMixin {
             Component replaced = Sparkle.tabName(original);
             if (replaced != original) {
                 cir.setReturnValue(replaced);
+            //? if >= 1.21.9 {
             } else if (Sparkle.wants(info.getProfile().id())) {
                 cir.setReturnValue(Sparkle.smartName(info.getProfile().id(), info.getProfile().name(), "getNameForDisplay"));
             }
+            //?} else {
+            /*} else if (Sparkle.wants(info.getProfile().getId())) {
+                cir.setReturnValue(Sparkle.smartName(info.getProfile().getId(), info.getProfile().getName(), "getNameForDisplay"));
+            }
+            *///?}
         } catch (Throwable ignored) {
         }
     }

@@ -69,19 +69,7 @@ public final class UpdateChecker {
                     if (mc.player == null) return;
 
                     Component message = buildMessage(projectSlug, displayName, latest, currentVersion);
-                    boolean sent = ReflectUtil.tryCall(mc.player, "displayClientMessage", message, false)
-                            || ReflectUtil.tryCall(mc.player, "sendSystemMessage", message);
-
-                    if (!sent) {
-                        Object chat = ReflectUtil.tryGetNoArg(mc.gui, "getChat");
-                        if (chat == null) chat = ReflectUtil.tryGetNoArg(mc.gui, "chat");
-                        if (chat != null) {
-                            sent = ReflectUtil.tryCall(chat, "addMessage", message)
-                                    || ReflectUtil.tryCall(chat, "addMessage", message, null, null, null);
-                        }
-                    }
-
-                    if (!sent) System.out.println(message.getString());
+                    if (!RuntimeInfo.chat(message)) System.out.println(message.getString());
 
                     updateMessageSent = true;
                     NotificationManager.showUpdateNotificationWithConfigTip();
@@ -211,11 +199,19 @@ public final class UpdateChecker {
                         "Click to download"
         );
 
+        //? if >= 1.21.5 {
         line2.setStyle(line2.getStyle()
                 .withClickEvent(new ClickEvent.OpenUrl(URI.create(versionsUrl)))
                 .withHoverEvent(new HoverEvent.ShowText(
                         Component.literal(ChatFormatting.LIGHT_PURPLE + "Open versions page")
                 )));
+        //?} else {
+        /*line2.setStyle(line2.getStyle()
+                .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, versionsUrl))
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                        Component.literal(ChatFormatting.LIGHT_PURPLE + "Open versions page")
+                )));
+        *///?}
 
         return root.append(prefix).append(line1).append(line2).append(Component.literal("\n"));
     }

@@ -15,6 +15,42 @@ loomx.loom_version = "1.19-SNAPSHOT"
 
 publish.modrinth = "Xy7IQDty"
 
+["1.21.1"]
+mod.mc_compat = "1.21.1"
+mod.mc_releases = ["1.21.1"]
+deps.fabric_api = "0.116.15+1.21.1"
+deps.oneconfig = "1.2.22"
+
+["1.21.4"]
+mod.mc_compat = "1.21.4"
+mod.mc_releases = ["1.21.4"]
+deps.fabric_api = "0.119.4+1.21.4"
+deps.oneconfig = "1.2.22"
+
+["1.21.5"]
+mod.mc_compat = "1.21.5"
+mod.mc_releases = ["1.21.5"]
+deps.fabric_api = "0.128.2+1.21.5"
+deps.oneconfig = "1.2.22"
+
+["1.21.8"]
+mod.mc_compat = "1.21.8"
+mod.mc_releases = ["1.21.8"]
+deps.fabric_api = "0.136.1+1.21.8"
+deps.oneconfig = "1.2.22"
+
+["1.21.10"]
+mod.mc_compat = "1.21.10"
+mod.mc_releases = ["1.21.10"]
+deps.fabric_api = "0.138.4+1.21.10"
+deps.oneconfig = "1.2.22"
+
+["1.21.11"]
+mod.mc_compat = "1.21.11"
+mod.mc_releases = ["1.21.11"]
+deps.fabric_api = "0.141.6+1.21.11"
+deps.oneconfig = "1.2.22"
+
 ["26.1"]
 mod.mc_compat = "~26.1"
 mod.mc_releases = ["26.1", "26.1.1", "26.1.2"]

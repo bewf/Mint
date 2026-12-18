@@ -3,6 +3,7 @@ package me.bewf.mint.util;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
 
 import java.util.Optional;
@@ -32,21 +33,36 @@ public final class RuntimeInfo {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
 
-        Component msg = Component.literal(legacyFormattedText);
-
-        if (ReflectUtil.tryCall(client.player, "displayClientMessage", msg, false)) return;
-        if (ReflectUtil.tryCall(client.player, "sendSystemMessage", msg)) return;
-
-        Object gui = client.gui;
-        Object chat = ReflectUtil.tryGetNoArg(gui, "getChat");
-        if (chat == null) chat = ReflectUtil.tryGetNoArg(gui, "chat");
-
-        if (chat != null) {
-            if (ReflectUtil.tryCall(chat, "addMessage", msg)) return;
-            if (ReflectUtil.tryCall(chat, "addMessage", msg, null, null, null)) return;
-            if (ReflectUtil.tryCall(chat, "addMessage", msg, null, null, null, false)) return;
-        }
+        if (chat(Component.literal(legacyFormattedText))) return;
 
         System.out.println(legacyFormattedText);
+    }
+
+    public static boolean chat(Component message) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null) return false;
+
+        try {
+            //? if >= 26.1 {
+            client.player.sendSystemMessage(message);
+            //?} else {
+            /*client.player.displayClientMessage(message, false);
+            *///?}
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    public static boolean command(String command) {
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        if (connection == null) return false;
+
+        try {
+            connection.sendCommand(command);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 }
